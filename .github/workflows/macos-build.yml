@@ -20,7 +20,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [macos-14, macos-15]
+        os: [macos-15, macos-26]
 
     steps:
     - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
     - name: Install dependencies
       run: brew install bison flex
     
-    - name: set env variable for macos-14 and further
+    - name: Put Homebrew flex and bison on PATH
       run: echo "/opt/homebrew/opt/flex/bin" >> $GITHUB_PATH; echo "/opt/homebrew/opt/bison/bin" >> $GITHUB_PATH
 
     - name: Configure CMake
