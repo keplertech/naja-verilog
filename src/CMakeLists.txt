@@ -29,12 +29,14 @@ set(SOURCES
   ${FLEX_VerilogScanner_OUTPUTS}
   VerilogTypes.cpp
   VerilogPreprocessor.cpp
+  VerilogFile.cpp
   VerilogConstructor.cpp
 )
 
 set(HEADERS
   VerilogTypes.h
   VerilogPreprocessor.h
+  VerilogFile.h
   VerilogConstructor.h
   VerilogException.h
 )
@@ -45,6 +47,7 @@ if (BUILD_EMSCRIPTEN)
   target_compile_options(naja_verilog PRIVATE -fexceptions)
 endif()
 target_link_libraries(naja_verilog PUBLIC naja_verilog_coverage_config naja_verilog_sanitizers_config)
+target_link_libraries(naja_verilog PRIVATE ZLIB::ZLIB)
 
 target_include_directories(naja_verilog
   BEFORE PRIVATE ${CMAKE_CURRENT_BINARY_DIR})

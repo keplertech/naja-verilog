@@ -7,6 +7,7 @@
 #include <fstream>
 #include <sstream>
 #include "VerilogException.h"
+#include "VerilogFile.h"
 #include "VerilogPreprocessor.h"
 #include "VerilogScanner.h"
 #include "VerilogParser.hpp"
@@ -46,9 +47,9 @@ void VerilogConstructor::parse(const std::filesystem::path& path) {
     throw VerilogException(reason);
   }
   currentPath_ = path;
-  std::ifstream inFile(path);
+  auto inFile = openVerilogFile(path);
   //LCOV_EXCL_START
-  if (not inFile.good()) {
+  if (not inFile) {
     std::string reason(path.string() + " is not a readable file");
     throw VerilogException(reason);
   }
@@ -62,7 +63,7 @@ void VerilogConstructor::parse(const std::filesystem::path& path) {
     std::istringstream preprocessedStream(preprocessed);
     internalParse(preprocessedStream);
   } else {
-    internalParse(inFile);
+    internalParseFile(*inFile, path);
   }
 }
 
@@ -79,8 +80,8 @@ void VerilogConstructor::parse(const VerilogConstructor::Paths& paths) {
       throw VerilogException(reason);
     }
     currentPath_ = path;
-    std::ifstream inFile(path);
-    if (not inFile.good()) {
+    auto inFile = openVerilogFile(path);
+    if (not inFile) {
       std::string reason(path.string() + " is not a readable file");
       throw VerilogException(reason);
     }
@@ -89,7 +90,7 @@ void VerilogConstructor::parse(const VerilogConstructor::Paths& paths) {
       std::istringstream preprocessedStream(preprocessed);
       internalParse(preprocessedStream);
     } else {
-      internalParse(inFile);
+      internalParseFile(*inFile, path);
     }
   }
 }
@@ -111,6 +112,19 @@ std::string VerilogConstructor::preprocessToString(
   }
   preprocessor_->reset();
   return preprocessor_->preprocessFile(inputPath);
+}
+
+void VerilogConstructor::internalParseFile(
+  std::istream& stream,
+  const std::filesystem::path& path) {
+  try {
+    internalParse(stream);
+  } catch (const VerilogException&) {
+    // A file that failed to read explains the parse error it caused.
+    checkVerilogFile(stream, path);
+    throw;
+  }
+  checkVerilogFile(stream, path);
 }
 
 void VerilogConstructor::internalParse(std::istream &stream) {

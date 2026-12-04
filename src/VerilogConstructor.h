@@ -115,6 +115,7 @@ class VerilogConstructor {
           ModuleInterfaceTypeEnum typeEnum_;
     }; 
     void internalParse(std::istream& stream);
+    void internalParseFile(std::istream& stream, const std::filesystem::path& path);
     void internalStartModule(const Identifier& id);
     void internalEndModule();
     void internalModuleInterfaceSimplePort(const Identifier& id);

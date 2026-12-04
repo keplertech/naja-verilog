@@ -48,6 +48,19 @@ if(ENABLE_SANITIZERS)
   )
 endif(ENABLE_SANITIZERS)
 
+# zlib reads gzip-compressed sources (VerilogFile.cpp). A parent project
+# may define ZLIB::ZLIB itself; Emscripten has its own zlib port, which
+# find_package(ZLIB) does not see.
+if(NOT TARGET ZLIB::ZLIB)
+  if(EMSCRIPTEN)
+    add_library(ZLIB::ZLIB INTERFACE IMPORTED)
+    target_compile_options(ZLIB::ZLIB INTERFACE -sUSE_ZLIB=1)
+    target_link_options(ZLIB::ZLIB INTERFACE -sUSE_ZLIB=1)
+  else()
+    find_package(ZLIB REQUIRED)
+  endif()
+endif()
+
 add_subdirectory(src)
 
 if(PROJECT_IS_TOP_LEVEL)
