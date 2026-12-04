@@ -9,6 +9,7 @@
 #include <sstream>
 
 #include "VerilogException.h"
+#include "VerilogFile.h"
 
 namespace naja { namespace verilog {
 
@@ -25,13 +26,14 @@ std::string VerilogPreprocessor::preprocessFile(
     std::string reason(path.string() + " does not exist");
     throw VerilogException(reason);
   }
-  std::ifstream inFile(path);
-  if (not inFile.good()) {
+  auto inFile = openVerilogFile(path);
+  if (not inFile) {
     std::string reason(path.string() + " is not a readable file");
     throw VerilogException(reason);
   }
   includeStack_.push_back(path);
-  auto output = preprocessStream(inFile, path);
+  auto output = preprocessStream(*inFile, path);
+  checkVerilogFile(*inFile, path);
   includeStack_.pop_back();
   return output;
 }
@@ -272,14 +274,15 @@ bool VerilogPreprocessor::handleDirective(
       reason << "Recursive include detected: " << resolved.string();
       throw VerilogException(reason.str());
     }
-    std::ifstream includeFile(resolved);
-    if (!includeFile.good()) {
+    auto includeFile = openVerilogFile(resolved);
+    if (!includeFile) {
       std::ostringstream reason;
       reason << "Included file not readable: " << resolved.string();
       throw VerilogException(reason.str());
     }
     includeStack_.push_back(resolved);
-    output += preprocessStream(includeFile, resolved);
+    output += preprocessStream(*includeFile, resolved);
+    checkVerilogFile(*includeFile, resolved);
     includeStack_.pop_back();
     return true;
   }

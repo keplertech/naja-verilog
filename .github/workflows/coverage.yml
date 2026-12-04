@@ -26,7 +26,7 @@ jobs:
 
     - name: Install dependencies
       # install dependencies
-      run: sudo apt-get update && sudo apt-get install -yq libfl-dev && pip install gcovr
+      run: sudo apt-get update && sudo apt-get install -yq libfl-dev zlib1g-dev && pip install gcovr
 
     - name: Clean build directory
       run: rm -rf ${{github.workspace}}/build

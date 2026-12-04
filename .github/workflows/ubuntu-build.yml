@@ -36,7 +36,7 @@ jobs:
         submodules: true
     # install dependencies
     - name: Install dependencies
-      run: sudo apt-get update && sudo apt-get install -yq libfl-dev ninja-build #clang
+      run: sudo apt-get update && sudo apt-get install -yq libfl-dev zlib1g-dev ninja-build #clang
       #run: sudo apt-get update #&& sudo apt-get install -yq libboost-dev capnproto libcapnp-dev ninja-build clang
 
     - name: Configure CMake

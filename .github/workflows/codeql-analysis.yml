@@ -45,7 +45,7 @@ jobs:
 
     # install dependencies
     - name: Install dependencies
-      run: sudo apt-get update && sudo apt-get install -yq libfl-dev 
+      run: sudo apt-get update && sudo apt-get install -yq libfl-dev zlib1g-dev 
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL

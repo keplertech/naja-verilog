@@ -60,6 +60,7 @@ Mandatory dependencies:
 1. [cmake](https://cmake.org): at least 3.22 version.
 2. [Bison](https://www.gnu.org/software/bison)
 3. [Flex](https://github.com/westes/flex)
+4. [zlib](https://zlib.net): reads gzip-compressed sources. Under Emscripten, its own zlib port is used.
 
 Embedded dependencies, through git sub module: [google test](https://github.com/google/googletest).
 
@@ -68,12 +69,13 @@ On Ubuntu:
 ```bash
 sudo apt-get install bison
 sudo apt-get install flex
+sudo apt-get install zlib1g-dev
 ```
 
 Using nix-shell:
 
 ```bash
-nix-shell -p cmake bison flex
+nix-shell -p cmake bison flex zlib
 ```
 
 On macOS, using [Homebrew](https://brew.sh/):
@@ -155,6 +157,22 @@ As ordering of verilog modules in single or across multiple files is not preknow
 
 1. Parse modules, ports and parameters. Ignore instances and connectivity. Construct all interfaces.
 2. Reparse. Ignore ports and parameters. Parse instances and nets. Construct connectivity.
+
+### Compressed sources
+
+A gzip-compressed source (e.g. `design.v.gz`) is read as the text it holds,
+for parsing, preprocessing and `` `include``: it is recognized by its content
+(gzip's magic bytes), not by its extension, and decompressed as it is read,
+never held whole in memory. A truncated or corrupt file throws a
+`VerilogException` rather than being read as if it ended early.
+
+```c++
+VerilogConstructor constructor;
+constructor.parse("design.v.gz");
+```
+
+`openVerilogFile()` (`VerilogFile.h`) opens a source the same way for other
+readers.
 
 ### Preprocessing
 

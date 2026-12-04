@@ -27,11 +27,12 @@ set(tests
   NajaVerilogTestPreprocess.cpp
   NajaVerilogTestMultipleFiles.cpp
   NajaVerilogTestErrors.cpp
+  NajaVerilogTestGzip.cpp
 )
 
 add_executable(naja_verilog_tests ${tests})
 
-target_link_libraries(naja_verilog_tests naja_verilog gmock gtest_main)
+target_link_libraries(naja_verilog_tests naja_verilog ZLIB::ZLIB gmock gtest_main)
 
 if(BUILD_EMSCRIPTEN)
   target_compile_options(naja_verilog_tests PRIVATE -fexceptions)
