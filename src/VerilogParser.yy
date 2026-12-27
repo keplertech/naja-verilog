@@ -129,6 +129,7 @@ static naja::verilog::Number generateNumber(
 %token WIRE_KW
 %token SIGNED_KW
 %token ASSIGN_KW
+%token PARAMETER_KW
 %token DEFPARAM_KW
 %token END 0 "end of file"
 %token AND_KW
@@ -328,7 +329,20 @@ module_or_generate_item:
 | list_of_attribute_instance.opt gate_instantiation
 ; 
 
-module_or_generate_item_declaration: net_declaration;
+module_or_generate_item_declaration: net_declaration | parameter_declaration;
+
+parameter_declaration: PARAMETER_KW list_of_parameter_declarations ';';
+
+list_of_parameter_declarations
+: parameter_declaration_assignment
+| list_of_parameter_declarations ',' parameter_declaration_assignment
+;
+
+parameter_declaration_assignment: parameter_identifier '=' constant_mintypmax_expression {
+  constructor->setCurrentLocation(@$.begin.line, @$.begin.column);
+  constructor->setCurrentSourceRange(@$.begin.line, @$.begin.column, @$.end.line, @$.end.column);
+  constructor->addParameterDeclaration($1, $3);
+}
 
 net_declaration: net_type signed.opt range.opt list_of_identifiers ';' {
   for (auto netIdentifier: $4) {

@@ -50,6 +50,32 @@ TEST(NajaVerilogTestMultipleFiles, test) {
   EXPECT_EQ("ins1", ins1->identifier_.name_);
   EXPECT_EQ("mod1", ins1->model_.name_);
 }
+TEST(NajaVerilogParameters, moduleBodyDeclarations) {
+  class Constructor: public VerilogConstructor {
+    public:
+      void addParameterDeclaration(
+        const Identifier& parameter, const ConstantExpression& defaultValue) override {
+        parameters.emplace_back(parameter.name_, defaultValue.getString());
+      }
+      std::vector<std::pair<std::string, std::string>> parameters;
+  } constructor;
+  const auto path = std::filesystem::temp_directory_path() / "naja_verilog_parameters.v";
+  {
+    std::ofstream output(path);
+    output << "module HARD_MACRO(CLK, O);\n"
+           << "  parameter DIV = 3'b000;\n"
+           << "  parameter MODE = 1'b0, LABEL = \"macro\";\n"
+           << "  input CLK; output [1:0] O;\n"
+           << "endmodule\n";
+  }
+  constructor.parse(path);
+  std::filesystem::remove(path);
+  const std::vector<std::pair<std::string, std::string>> expected{
+    {"DIV", "3'b000"}, {"MODE", "1'b0"}, {"LABEL", "macro"}
+  };
+  EXPECT_EQ(expected, constructor.parameters);
+}
+
 TEST(NajaVerilogSourceRange, grammarSpans) {
   class Locations: public naja::verilog::VerilogConstructor {
     public:
