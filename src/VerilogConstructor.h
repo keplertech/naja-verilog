@@ -100,6 +100,9 @@ class VerilogConstructor {
       const Identifier& attributeName,
       const ConstantExpression& expression) {}
     virtual void endModule() {}
+    virtual void addParameterDeclaration(
+      const Identifier& parameter,
+      const ConstantExpression& defaultValue) {}
     //LCOV_EXCL_STOP
   private:
     class ModuleInterfaceType {

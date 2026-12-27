@@ -450,6 +450,16 @@ mod1 inst4(net4[7:10], {net0, net1, net2, net3});
 //concat.size()=4 and all values are simple Identifiers
 ```
 
+### Callback for Parameter Declaration
+
+```c++
+void addParameterDeclaration(const Identifier& parameter, const ConstantExpression& defaultValue);
+```
+
+The parser calls this once per parameter declared in a module body, between
+`startModule` and `endModule`. It accepts untyped declarations with numeric or
+string literal defaults, including comma-separated declarations.
+
 ### Callback for Parameter Assignment
 
 ```c++

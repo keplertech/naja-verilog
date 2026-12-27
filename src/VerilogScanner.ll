@@ -104,6 +104,7 @@ signed      { return token::SIGNED_KW; }
 supply0     { return token::SUPPLY0_KW; }
 supply1     { return token::SUPPLY1_KW; }
 assign      { return token::ASSIGN_KW; }
+parameter   { return token::PARAMETER_KW; }
 defparam    { return token::DEFPARAM_KW; }
 and         { return token::AND_KW; }
 nand        { return token::NAND_KW; }
